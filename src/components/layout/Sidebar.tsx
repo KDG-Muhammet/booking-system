@@ -30,7 +30,7 @@ function Sidebar() {
   ];
 
   return (
-    <aside className="flex h-screen w-64 flex-col border-r border-gray-200 bg-white">
+    <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r border-gray-200 bg-white">
       <div className="flex h-16 items-center border-b border-gray-200 px-6">
         <h1 className="text-xl font-bold text-gray-900">
           Booking<span className="text-blue-600">System</span>
@@ -63,12 +63,8 @@ function Sidebar() {
           </div>
 
           <div>
-            <p className="text-sm font-medium text-gray-900">
-              Business Owner
-            </p>
-            <p className="text-xs text-gray-500">
-              Beheerder
-            </p>
+            <p className="text-sm font-medium text-gray-900">Business Owner</p>
+            <p className="text-xs text-gray-500">Beheerder</p>
           </div>
         </div>
       </div>

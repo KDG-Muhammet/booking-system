@@ -185,6 +185,18 @@ function Dashboard() {
                           }
                         </p>
                       </div>
+                      <div className="min-w-0 rounded-lg bg-gray-50 px-3 py-2">
+                        <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+                          Notitie
+                        </p>
+
+                        <p
+                          className="truncate text-xs text-gray-600"
+                          title={appointment.notes || ""}
+                        >
+                          {appointment.notes?.trim() || "Geen notities"}
+                        </p>
+                      </div>
                     </div>
 
                     <span
