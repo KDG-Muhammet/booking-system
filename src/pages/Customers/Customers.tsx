@@ -7,6 +7,14 @@ import { useAppointments } from "../../hooks/useAppointments";
 import { useServices } from "../../hooks/useServices";
 import ConfirmDeleteModal from "../../components/ui/ConfirmDeleteModal";
 import CustomerDetailModal from "../../components/ui/CustomerDetailModal";
+import {
+  ChevronDown,
+  ChevronsUpDown,
+  ChevronUp,
+  Info,
+  Search,
+  UserPlus,
+} from "lucide-react";
 
 function Customers() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -111,18 +119,10 @@ function Customers() {
           </div>
           <div className=" px-6 py-4">
             <div className="relative max-w-md">
-              <svg
-                className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-4-4" />
-              </svg>
-
+              <Search
+                size={16}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              />
               <input
                 type="text"
                 value={searchTerm}
@@ -138,21 +138,7 @@ function Customers() {
         {filteredCustomers.length === 0 ? (
           <div className="px-6 py-16 text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="28"
-                height="28"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="10" cy="7" r="4" />
-                <path d="M20 8v6M23 11h-6" />
-              </svg>
+              <UserPlus size={28} />
             </div>
 
             <h3 className="mt-4 font-semibold text-gray-900">
@@ -179,11 +165,15 @@ function Customers() {
                     >
                       Klant
                       <span className="text-blue-600 text-base">
-                        {sortBy === "name"
-                          ? sortOrder === "asc"
-                            ? "↑"
-                            : "↓"
-                          : "↕"}
+                        {sortBy === "name" ? (
+                          sortOrder === "asc" ? (
+                            <ChevronUp size={20} />
+                          ) : (
+                            <ChevronDown size={20} />
+                          )
+                        ) : (
+                          <ChevronsUpDown size={20} />
+                        )}
                       </span>
                     </button>
                   </th>
@@ -200,11 +190,15 @@ function Customers() {
                     >
                       Toegevoegd op
                       <span className="text-blue-600 text-base">
-                        {sortBy === "createdAt"
-                          ? sortOrder === "asc"
-                            ? "↑"
-                            : "↓"
-                          : "↕"}
+                        {sortBy === "createdAt" ? (
+                          sortOrder === "asc" ? (
+                            <ChevronUp size={20} />
+                          ) : (
+                            <ChevronDown size={20} />
+                          )
+                        ) : (
+                          <ChevronsUpDown size={20} />
+                        )}
                       </span>
                     </button>
                   </th>
@@ -243,24 +237,7 @@ function Customers() {
                             aria-label={`Details bekijken van ${customer.name}`}
                             className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-blue-200 bg-blue-50 text-blue-600 transition hover:border-blue-400 hover:bg-blue-100 hover:text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-300"
                           >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              className="h-4 w-4"
-                              aria-hidden="true"
-                            >
-                              <circle cx="12" cy="12" r="9" />
-                              <path strokeLinecap="round" d="M12 11v5" />
-                              <circle
-                                cx="12"
-                                cy="8"
-                                r=".5"
-                                fill="currentColor"
-                              />
-                            </svg>
+                            <Info size={18} />
                           </button>
                         </div>
                       </div>

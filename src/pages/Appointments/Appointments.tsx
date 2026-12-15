@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useAppointments } from "../../hooks/useAppointments";
 import { useServices } from "../../hooks/useServices";
 import { AppointmentStatus, type Appointment } from "../../types/appointment";
@@ -6,6 +6,58 @@ import Modal from "../../components/ui/Modal";
 import NewAppointmentForm from "../../components/ui/NewAppointmentForm";
 import ConfirmDeleteModal from "../../components/ui/ConfirmDeleteModal";
 import { useCustomers } from "../../hooks/useCustomers";
+import { ChevronDown, ChevronsUpDown, ChevronUp, Search } from "lucide-react";
+
+type SortField = "customer" | "service" | "date" | "time" | "status";
+type SortOrder = "asc" | "desc";
+
+interface Row {
+  appointment: Appointment;
+  customerName: string;
+  serviceName: string;
+}
+
+function SortHeader({
+  label,
+  field,
+  sortBy,
+  sortOrder,
+  onSort,
+}: {
+  label: string;
+  field: SortField;
+  sortBy: SortField;
+  sortOrder: SortOrder;
+  onSort: (field: SortField) => void;
+}) {
+  const isActive = sortBy === field;
+  const Icon = !isActive
+    ? ChevronsUpDown
+    : sortOrder === "asc"
+      ? ChevronUp
+      : ChevronDown;
+
+  return (
+    <th
+      className="px-6 py-4 font-semibold"
+      aria-sort={
+        isActive ? (sortOrder === "asc" ? "ascending" : "descending") : "none"
+      }
+    >
+      <button
+        type="button"
+        onClick={() => onSort(field)}
+        className="inline-flex items-center gap-2 hover:text-blue-600"
+      >
+        {label}
+        <Icon
+          size={20}
+          className={isActive ? "text-blue-600" : "text-gray-400"}
+        />
+      </button>
+    </th>
+  );
+}
 
 function Appointments() {
   const { appointments, deleteAppointment, updateAppointment } =
@@ -17,35 +69,23 @@ function Appointments() {
   const { services } = useServices();
   const { customers } = useCustomers();
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortBy, setSortBy] = useState<"name" | "date" | "time" | "status">(
-    "date",
-  );
+  const [sortBy, setSortBy] = useState<SortField>("date");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
 
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const rows = useMemo<Row[]>(() => {
+    const customerNames = new Map(customers.map((c) => [c.id, c.name]));
+    const serviceNames = new Map(services.map((s) => [s.id, s.name]));
 
-  const getCustomerName = (customerId: number) =>
-    customers.find((customer) => customer.id === customerId)?.name ??
-    "Onbekende klant";
+    return appointments.map((appointment) => ({
+      appointment,
+      customerName:
+        customerNames.get(appointment.customerId) ?? "Onbekende klant",
+      serviceName:
+        serviceNames.get(appointment.serviceId) ?? "Onbekende dienst",
+    }));
+  }, [appointments, customers, services]);
 
-  const getServiceName = (serviceId: number) =>
-    services.find((service) => service.id === serviceId)?.name ??
-    "Onbekende dienst";
-
-  const filteredAppointments = appointments.filter((appointment) => {
-    const search = searchTerm.toLowerCase().trim();
-
-    if (!search) return true;
-
-    return [
-      getCustomerName(appointment.customerId),
-      getServiceName(appointment.serviceId),
-      appointment.date,
-      appointment.time,
-      appointment.status,
-    ].some((value) => value.toLowerCase().includes(search));
-  });
-
-  const handleSort = (field: "name" | "date" | "time" | "status") => {
+  const handleSort = (field: SortField) => {
     if (sortBy === field) {
       setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
     } else {
@@ -54,33 +94,59 @@ function Appointments() {
     }
   };
 
-  const sortedAppointments = [...filteredAppointments].sort((a, b) => {
-    let comparison = 0;
+  const visibleRows = useMemo(() => {
+    const search = searchTerm.toLowerCase().trim();
 
-    switch (sortBy) {
-      case "name":
-        comparison = getCustomerName(a.customerId).localeCompare(
-          getCustomerName(b.customerId),
-          "nl",
-          { sensitivity: "base" },
-        );
-        break;
+    const filtered = search
+      ? rows.filter(({ appointment, customerName, serviceName }) =>
+          [
+            customerName,
+            serviceName,
+            appointment.date,
+            appointment.time,
+            String(appointment.status),
+          ].some((value) => value.toLowerCase().includes(search)),
+        )
+      : rows;
 
-      case "date":
-        comparison = a.date.localeCompare(b.date);
-        break;
+    return [...filtered].sort((a, b) => {
+      let comparison = 0;
 
-      case "time":
-        comparison = a.time.localeCompare(b.time);
-        break;
+      switch (sortBy) {
+        case "customer":
+          comparison = a.customerName.localeCompare(b.customerName, "nl", {
+            sensitivity: "base",
+          });
+          break;
 
-      case "status":
-        comparison = a.status.localeCompare(b.status, "nl");
-        break;
-    }
+        case "service":
+          comparison = a.serviceName.localeCompare(b.serviceName, "nl", {
+            sensitivity: "base",
+          });
+          break;
 
-    return sortOrder === "asc" ? comparison : -comparison;
-  });
+        case "date":
+          comparison =
+            `${a.appointment.date} ${a.appointment.time}`.localeCompare(
+              `${b.appointment.date} ${b.appointment.time}`,
+            );
+          break;
+
+        case "time":
+          comparison = a.appointment.time.localeCompare(b.appointment.time);
+          break;
+
+        case "status":
+          comparison = String(a.appointment.status).localeCompare(
+            String(b.appointment.status),
+            "nl",
+          );
+          break;
+      }
+
+      return sortOrder === "asc" ? comparison : -comparison;
+    });
+  }, [rows, searchTerm, sortBy, sortOrder]);
 
   return (
     <div className="space-y-6">
@@ -91,108 +157,80 @@ function Appointments() {
         </p>
       </div>
       <div className="relative w-full sm:max-w-sm">
+        <Search
+          size={16}
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+        />
         <input
           type="search"
           value={searchTerm}
           onChange={(event) => setSearchTerm(event.target.value)}
           placeholder="Zoek op naam, dienst, datum, tijd of status..."
-          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          aria-label="Zoek afspraken"
+          className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-9 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
       </div>
       <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-gray-200 bg-gray-50 text-gray-600">
             <tr>
-              <th className="px-6 py-4 font-semibold">
-                <button
-                  type="button"
-                  onClick={() => handleSort("name")}
-                  className="inline-flex items-center gap-2 hover:text-blue-600"
-                >
-                  Klant
-                  <span className="text-blue-600 text-base">
-                    {sortBy === "name"
-                      ? sortOrder === "asc"
-                        ? "↑"
-                        : "↓"
-                      : "↕"}
-                  </span>
-                </button>
-              </th>
-              <th className="px-6 py-4 font-semibold">Dienst</th>
-              <th className="px-6 py-4 font-semibold">
-                <button
-                  type="button"
-                  onClick={() => handleSort("date")}
-                  className="inline-flex items-center gap-2 hover:text-blue-600"
-                >
-                  Datum
-                  <span className="text-blue-600 text-base">
-                    {sortBy === "date"
-                      ? sortOrder === "asc"
-                        ? "↑"
-                        : "↓"
-                      : "↕"}
-                  </span>
-                </button>
-              </th>
-              <th className="px-6 py-4 font-semibold">
-                <button
-                  type="button"
-                  onClick={() => handleSort("time")}
-                  className="inline-flex items-center gap-2 hover:text-blue-600"
-                >
-                  Tijd
-                  <span className="text-blue-600 text-base">
-                    {sortBy === "time"
-                      ? sortOrder === "asc"
-                        ? "↑"
-                        : "↓"
-                      : "↕"}
-                  </span>
-                </button>
-              </th>
-              <th className="px-6 py-4 font-semibold">
-                <button
-                  type="button"
-                  onClick={() => handleSort("status")}
-                  className="inline-flex items-center gap-2 hover:text-blue-600"
-                >
-                  Status
-                  <span className="text-blue-600 text-base">
-                    {sortBy === "status"
-                      ? sortOrder === "asc"
-                        ? "↑"
-                        : "↓"
-                      : "↕"}
-                  </span>
-                </button>
-              </th>
+              <SortHeader
+                label="Klant"
+                field="customer"
+                sortBy={sortBy}
+                sortOrder={sortOrder}
+                onSort={handleSort}
+              />
+              <SortHeader
+                label="Dienst"
+                field="service"
+                sortBy={sortBy}
+                sortOrder={sortOrder}
+                onSort={handleSort}
+              />
+              <SortHeader
+                label="Datum"
+                field="date"
+                sortBy={sortBy}
+                sortOrder={sortOrder}
+                onSort={handleSort}
+              />
+              <SortHeader
+                label="Tijd"
+                field="time"
+                sortBy={sortBy}
+                sortOrder={sortOrder}
+                onSort={handleSort}
+              />
+              <SortHeader
+                label="Status"
+                field="status"
+                sortBy={sortBy}
+                sortOrder={sortOrder}
+                onSort={handleSort}
+              />
               <th className="px-6 py-4 font-semibold">Actie</th>
             </tr>
           </thead>
-
           <tbody className="divide-y divide-gray-100">
-            {filteredAppointments.length === 0 ? (
+            {visibleRows.length === 0 ? (
               <tr>
                 <td
                   colSpan={6}
                   className="px-6 py-10 text-center text-gray-500"
                 >
-                  Er zijn nog geen afspraken.
+                  {appointments.length === 0
+                    ? "Er zijn nog geen afspraken."
+                    : "Geen afspraken gevonden voor deze zoekopdracht."}
                 </td>
               </tr>
             ) : (
-              sortedAppointments.map((appointment) => (
+              visibleRows.map(({ appointment, customerName, serviceName }) => (
                 <tr key={appointment.id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 font-medium text-gray-900">
-                    {customers.find(
-                      (customer) => customer.id === appointment.customerId,
-                    )?.name ?? "Onbekende klant"}
+                    {customerName}
                   </td>
-                  <td className="px-6 py-4 text-gray-600">
-                    {services.find((s) => s.id === appointment.serviceId)?.name}
-                  </td>
+                  <td className="px-6 py-4 text-gray-600">{serviceName}</td>
                   <td className="px-6 py-4 text-gray-600">
                     {appointment.date}
                   </td>
@@ -263,9 +301,8 @@ function Appointments() {
           }
         }}
         itemName={
-          customers.find(
-            (customer) => customer.id === appointmentToDelete?.customerId,
-          )?.name ?? "onbekend"
+          rows.find((r) => r.appointment.id === appointmentToDelete?.id)
+            ?.customerName ?? "onbekend"
         }
         itemType="Afspraak"
       />
