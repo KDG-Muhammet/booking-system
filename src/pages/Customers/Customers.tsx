@@ -27,7 +27,7 @@ function Customers() {
   );
 
   const { services } = useServices();
-  const { appointments } = useAppointments();
+  const { appointments, updateAppointment } = useAppointments();
   const { customers, deleteCustomer } = useCustomers();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState("name");
@@ -323,6 +323,7 @@ function Customers() {
           appointments={appointments}
           services={services}
           onClose={() => setSelectedCustomer(null)}
+          onAppointmentUpdated={updateAppointment}
         />
       )}
     </div>
