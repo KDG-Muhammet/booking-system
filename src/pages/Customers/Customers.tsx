@@ -77,7 +77,7 @@ function Customers() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -98,204 +98,194 @@ function Customers() {
           >
             + Nieuwe klant
           </button>
-
-          <div className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3">
-            <p className="text-sm text-blue-600">Totaal aantal klanten</p>
-            <p className="mt-1 text-2xl font-bold text-blue-900">
-              {customers.length}
-            </p>
-          </div>
         </div>
       </div>
 
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative w-full sm:max-w-sm">
+          <Search
+            size={16}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+          />
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Zoek op naam, e-mail of telefoon..."
+            aria-label="Zoek klanten"
+            className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-9 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          />
+        </div>
+
+        <div className="flex items-center gap-2 rounded-lg border border-blue-100 bg-blue-50 px-4 py-2.5">
+          <p className="text-sm text-blue-600">Totaal aantal klanten</p>
+          <p className="text-sm font-bold text-blue-900">
+            {filteredCustomers.length}
+          </p>
+        </div>
+      </div>
       {/* Klantenlijst */}
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-gray-200">
-          <div className="px-6 py-5">
-            <h2 className="font-semibold text-gray-900">Alle klanten</h2>
-            <p className="mt-1 text-sm text-gray-500">
-              Een overzicht van alle geregistreerde klanten.
-            </p>
+      {filteredCustomers.length === 0 ? (
+        <div className="px-6 py-16 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+            <UserPlus size={28} />
           </div>
-          <div className=" px-6 py-4">
-            <div className="relative max-w-md">
-              <Search
-                size={16}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-              />
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
-                placeholder="Zoek op naam, e-mail of telefoon..."
-                aria-label="Zoek klanten"
-                className="w-full rounded-lg border border-gray-200 bg-white py-2.5 pl-10 pr-4 text-sm outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              />
-            </div>
-          </div>
+
+          <h3 className="mt-4 font-semibold text-gray-900">
+            {customers.length === 0
+              ? "Nog geen klanten"
+              : "Geen klanten gevonden"}
+          </h3>
+          <p className="mt-1 text-sm text-gray-500">
+            {customers.length === 0
+              ? "Je klanten verschijnen hier zodra je ze toevoegt."
+              : "Probeer een andere naam, e-mailadres of telefoonnummer."}
+          </p>
         </div>
-
-        {filteredCustomers.length === 0 ? (
-          <div className="px-6 py-16 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-              <UserPlus size={28} />
-            </div>
-
-            <h3 className="mt-4 font-semibold text-gray-900">
-              {customers.length === 0
-                ? "Nog geen klanten"
-                : "Geen klanten gevonden"}
-            </h3>
-            <p className="mt-1 text-sm text-gray-500">
-              {customers.length === 0
-                ? "Je klanten verschijnen hier zodra je ze toevoegt."
-                : "Probeer een andere naam, e-mailadres of telefoonnummer."}
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-hidden ">
-            <table className="w-full text-left text-sm table-fixed">
-              <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
-                <tr>
-                  <th className="px-6 py-4 text-left font-semibold">
-                    <button
-                      type="button"
-                      onClick={() => handleSort("name")}
-                      className="inline-flex items-center gap-2 hover:text-blue-600"
-                    >
-                      Klant
-                      <span className="text-blue-600 text-base">
-                        {sortBy === "name" ? (
-                          sortOrder === "asc" ? (
-                            <ChevronUp size={20} />
-                          ) : (
-                            <ChevronDown size={20} />
-                          )
-                        ) : (
-                          <ChevronsUpDown size={20} />
-                        )}
-                      </span>
-                    </button>
-                  </th>
-
-                  <th className="px-6 py-4 font-semibold">E-mailadres</th>
-
-                  <th className="px-6 py-4 font-semibold">Telefoon</th>
-
-                  <th className="px-6 py-4 text-left font-semibold">
-                    <button
-                      type="button"
-                      onClick={() => handleSort("createdAt")}
-                      className="inline-flex items-center gap-2 hover:text-blue-600"
-                    >
-                      Toegevoegd op
-                      <span className="text-blue-600 text-base">
-                        {sortBy === "createdAt" ? (
-                          sortOrder === "asc" ? (
-                            <ChevronUp size={20} />
-                          ) : (
-                            <ChevronDown size={20} />
-                          )
-                        ) : (
-                          <ChevronsUpDown size={20} />
-                        )}
-                      </span>
-                    </button>
-                  </th>
-
-                  <th className="px-6 py-4 font-semibold">Afspraken</th>
-                  <th className="px-6 py-4 font-semibold">Acties</th>
-                </tr>
-              </thead>
-
-              <tbody className="divide-y divide-gray-100">
-                {filteredCustomers.map((customer) => (
-                  <tr
-                    key={customer.id}
-                    className="transition hover:bg-blue-50/40"
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white ">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-gray-200 bg-gray-50 text-gray-600">
+              <tr>
+                <th className="px-6 py-4 text-left font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => handleSort("name")}
+                    className="inline-flex items-center gap-2 hover:text-blue-600"
                   >
-                    <td className="whitespace-nowrap px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-100 to-violet-100 font-semibold text-blue-700">
-                          {customer.name
-                            .trim()
-                            .split(/\s+/)
-                            .map((part) => part[0])
-                            .join("")
-                            .slice(0, 2)
-                            .toUpperCase()}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-gray-900">
-                            {customer.name}
-                          </span>
+                    Klant
+                    <span className="text-blue-600 text-base">
+                      {sortBy === "name" ? (
+                        sortOrder === "asc" ? (
+                          <ChevronUp size={20} />
+                        ) : (
+                          <ChevronDown size={20} />
+                        )
+                      ) : (
+                        <ChevronsUpDown size={20} className="text-gray-400" />
+                      )}
+                    </span>
+                  </button>
+                </th>
 
-                          <button
-                            type="button"
-                            onClick={() => setSelectedCustomer(customer)}
-                            title="Klantgegevens bekijken"
-                            aria-label={`Details bekijken van ${customer.name}`}
-                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-blue-200 bg-blue-50 text-blue-600 transition hover:border-blue-400 hover:bg-blue-100 hover:text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-300"
-                          >
-                            <Info size={18} />
-                          </button>
-                        </div>
+                <th className="px-6 py-4 font-semibold">E-mailadres</th>
+
+                <th className="px-6 py-4 font-semibold">Telefoon</th>
+
+                <th className="px-6 py-4 text-left font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => handleSort("createdAt")}
+                    className="inline-flex items-center gap-2 hover:text-blue-600"
+                  >
+                    Toegevoegd op
+                    <span className="text-blue-600 text-base">
+                      {sortBy === "createdAt" ? (
+                        sortOrder === "asc" ? (
+                          <ChevronUp size={20} />
+                        ) : (
+                          <ChevronDown size={20} />
+                        )
+                      ) : (
+                        <ChevronsUpDown size={20} className="text-gray-400" />
+                      )}
+                    </span>
+                  </button>
+                </th>
+
+                <th className="px-6 py-4 font-semibold">Afspraken</th>
+                <th className="px-6 py-4 font-semibold">Acties</th>
+              </tr>
+            </thead>
+
+            <tbody className="divide-y divide-gray-100">
+              {filteredCustomers.map((customer) => (
+                <tr
+                  key={customer.id}
+                  className="transition hover:bg-blue-50/40"
+                >
+                  <td className="whitespace-nowrap px-6 py-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-100 to-violet-100 font-semibold text-blue-700">
+                        {customer.name
+                          .trim()
+                          .split(/\s+/)
+                          .map((part) => part[0])
+                          .join("")
+                          .slice(0, 2)
+                          .toUpperCase()}
                       </div>
-                    </td>
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-gray-900">
+                          {customer.name}
+                        </span>
 
-                    <td className="whitespace-nowrap px-6 py-4 text-gray-600">
-                      {customer.email || "—"}
-                    </td>
-
-                    <td className="whitespace-nowrap px-6 py-4 text-gray-600">
-                      {customer.phone || "—"}
-                    </td>
-
-                    <td className="whitespace-nowrap px-6 py-4 text-gray-600">
-                      {customer.createdAt
-                        ? new Date(
-                            `${customer.createdAt.slice(0, 10)}T00:00:00`,
-                          ).toLocaleDateString("nl-BE")
-                        : "—"}
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-4">
-                      <span className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">
-                        {
-                          appointments.filter(
-                            (appointment) =>
-                              appointment.customerId === customer.id,
-                          ).length
-                        }
-                      </span>
-                    </td>
-                    <td className="whitespace-nowrap px-6 py-4">
-                      <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => {
-                            setCustomerToEdit(customer);
-                            setIsModalOpen(true);
-                          }}
-                          className=" rounded-lg bg-blue-50 px-3 py-2 text-center text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100"
+                          onClick={() => setSelectedCustomer(customer)}
+                          title="Klantgegevens bekijken"
+                          aria-label={`Details bekijken van ${customer.name}`}
+                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-blue-200 bg-blue-50 text-blue-600 transition hover:border-blue-400 hover:bg-blue-100 hover:text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-300"
                         >
-                          Bewerken
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setCustomerToDelete(customer)}
-                          className="rounded-lg bg-red-50 px-3 py-2 text-center text-sm font-semibold text-red-700 transition-colors hover:bg-red-100"
-                        >
-                          Verwijderen
+                          <Info size={18} />
                         </button>
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                    </div>
+                  </td>
+
+                  <td className="whitespace-nowrap px-6 py-4 text-gray-600">
+                    {customer.email || "—"}
+                  </td>
+
+                  <td className="whitespace-nowrap px-6 py-4 text-gray-600">
+                    {customer.phone || "—"}
+                  </td>
+
+                  <td className="whitespace-nowrap px-6 py-4 text-gray-600">
+                    {customer.createdAt
+                      ? new Date(
+                          `${customer.createdAt.slice(0, 10)}T00:00:00`,
+                        ).toLocaleDateString("nl-BE")
+                      : "—"}
+                  </td>
+                  <td className="whitespace-nowrap px-6 py-4">
+                    <span className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">
+                      {
+                        appointments.filter(
+                          (appointment) =>
+                            appointment.customerId === customer.id,
+                        ).length
+                      }
+                    </span>
+                  </td>
+                  <td className="whitespace-nowrap px-6 py-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomerToEdit(customer);
+                          setIsModalOpen(true);
+                        }}
+                        className=" rounded-lg bg-blue-50 px-3 py-2 text-center text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100"
+                      >
+                        Bewerken
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCustomerToDelete(customer)}
+                        className="rounded-lg bg-red-50 px-3 py-2 text-center text-sm font-semibold text-red-700 transition-colors hover:bg-red-100"
+                      >
+                        Verwijderen
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
       {/* Create/Update Customer Modal */}
       <Modal
         isOpen={isModalOpen}
