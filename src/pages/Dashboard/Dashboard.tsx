@@ -34,7 +34,7 @@ function Dashboard() {
   return (
     <div className="space-y-2">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Goedemorgen 👋</h1>
 
@@ -43,27 +43,27 @@ function Dashboard() {
           </p>
         </div>
 
-        <div></div>
-
-        <button
-          onClick={() => {
-            setAppointmentToEdit(null);
-            setIsModalOpen(true);
-          }}
-          className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
-        >
-          + Nieuwe afspraak
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => {
+              setAppointmentToEdit(null);
+              setIsModalOpen(true);
+            }}
+            className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+          >
+            + Nieuwe afspraak
+          </button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-5">
         {/* Kalender */}
-        <div className="lg:col-span-4">
+        <div className="min-w-0 xl:col-span-4">
           <AppointmentCalendar />
         </div>
 
         {/* Statistics */}
-        <div className="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-1">
+        <div className="grid min-w-0 grid-cols-1 gap-1 sm:grid-cols-2 xl:grid-cols-1">
           <div className="rounded-xl border border-gray-200 bg-white p-3.5 shadow-sm">
             <p className="text-sm text-gray-500">Afspraken vandaag</p>
 
@@ -106,8 +106,8 @@ function Dashboard() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-white shadow-sm px-6 py-4">
-        <div className="flex items-center justify-between px-6 pb-4">
+      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div className="flex flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <h2 className="font-semibold text-gray-900">Afspraken vandaag</h2>
 
@@ -120,10 +120,10 @@ function Dashboard() {
               })}
             </p>
           </div>
-          <div className="inline-flex items-center gap-1 rounded-lg bg-gray-100 p-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
             <button
               onClick={() => setViewMode("list")}
-              className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
+              className={`flex items-center gap-1.5 rounded-md px-2 py-2 text-xs font-medium transition sm:gap-2 sm:px-3 sm:text-sm ${
                 viewMode === "list"
                   ? "bg-white text-blue-600 shadow-sm"
                   : "text-gray-600 hover:text-gray-900"
@@ -135,7 +135,7 @@ function Dashboard() {
 
             <button
               onClick={() => setViewMode("grid")}
-              className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
+              className={`flex items-center gap-1.5 rounded-md px-2 py-2 text-xs font-medium transition sm:gap-2 sm:px-3 sm:text-sm ${
                 viewMode === "grid"
                   ? "bg-white text-blue-600 shadow-sm"
                   : "text-gray-600 hover:text-gray-900"
@@ -161,24 +161,24 @@ function Dashboard() {
                 todayAppointments.map((appointment) => (
                   <div
                     key={`${appointment.time}-${appointment.customerId}`}
-                    className="flex items-center justify-between px-6 py-4 hover:bg-gray-50"
+                    className="flex flex-col gap-3 px-4 py-4 transition hover:bg-gray-50 sm:px-6 lg:flex-row lg:items-center lg:justify-between"
                   >
-                    <div className="flex items-center gap-5">
+                    <div className="grid min-w-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-[4rem_minmax(0,1fr)] lg:grid-cols-[4rem_minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center lg:gap-5">
                       <div className="w-16">
                         <p className="font-semibold text-gray-900">
                           {appointment.time}
                         </p>
                       </div>
 
-                      <div>
-                        <p className="text-sm font-medium text-gray-900">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-gray-900">
                           {customers.find(
                             (customer) =>
                               customer.id === appointment.customerId,
                           )?.name ?? "Onbekende klant"}
                         </p>
 
-                        <p className="mt-1 text-xs text-gray-500">
+                        <p className="mt-1 truncate text-xs text-gray-500">
                           {
                             services.find((s) => s.id === appointment.serviceId)
                               ?.name
@@ -191,7 +191,7 @@ function Dashboard() {
                         </p>
 
                         <p
-                          className="truncate text-xs text-gray-600"
+                          className="break-words text-xs text-gray-600"
                           title={appointment.notes || ""}
                         >
                           {appointment.notes?.trim() || "Geen notities"}
@@ -200,7 +200,7 @@ function Dashboard() {
                     </div>
 
                     <span
-                      className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                      className={`w-fit shrink-0 rounded-full border px-3 py-1 text-xs font-medium  ${
                         appointment.status === AppointmentStatus.Pending
                           ? "bg-yellow-50 text-yellow-700"
                           : appointment.status === AppointmentStatus.Confirmed
@@ -224,7 +224,7 @@ function Dashboard() {
 
         {viewMode === "grid" && (
           <div className="">
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
               {appointments.map((appointment) => (
                 <div
                   key={`${appointment.time}-${appointment.customerId}`}
