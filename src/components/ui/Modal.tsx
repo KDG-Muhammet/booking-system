@@ -11,22 +11,26 @@ function Modal({ isOpen, onClose, title, children }: ModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-lg rounded-xl bg-white shadow-xl divide-y divide-gray-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3 sm:p-4">
+      <div className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col overflow-hidden divide-y divide-gray-200 rounded-xl bg-white shadow-xl sm:max-h-[calc(100dvh-2rem)]">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4">
+        <div className="flex shrink-0 items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
 
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            aria-label="Modal sluiten"
+            className="shrink-0 rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
           >
             ✕
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-6">{children}</div>
+        <div className="min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
+          {children}
+        </div>
       </div>
     </div>
   );
