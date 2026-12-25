@@ -170,8 +170,119 @@ function Appointments() {
           className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-9 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
       </div>
-      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
-        <table className="w-full text-left text-sm">
+      {/* Mobiele sortering */}
+      <div className="flex items-center gap-2 xl:hidden">
+        <span className="shrink-0 text-sm text-gray-500">Sorteren op:</span>
+
+        <select
+          value={sortBy}
+          onChange={(event) => handleSort(event.target.value as typeof sortBy)}
+          className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        >
+          <option value="customer">Klantnaam</option>
+          <option value="service">Dienst</option>
+          <option value="date">Datum</option>
+          <option value="time">Tijd</option>
+          <option value="status">Status</option>
+        </select>
+
+        <button
+          type="button"
+          onClick={() => handleSort(sortBy)}
+          className="shrink-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
+          aria-label="Sorteerrichting wijzigen"
+        >
+          {sortOrder === "asc" ? (
+            <ChevronUp size={18} />
+          ) : (
+            <ChevronDown size={18} />
+          )}
+        </button>
+      </div>
+      {/* Mobiele en tabletweergave */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:hidden ">
+        {visibleRows.length === 0 ? (
+          <div className="rounded-xl border border-gray-200 bg-white px-4 py-10 text-center text-sm text-gray-500">
+            {appointments.length === 0
+              ? "Er zijn nog geen afspraken."
+              : "Geen afspraken gevonden voor deze zoekopdracht."}
+          </div>
+        ) : (
+          visibleRows.map(({ appointment, customerName, serviceName }) => (
+            <div
+              key={appointment.id}
+              className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4"
+            >
+              {/* Klant en status */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-gray-900">
+                    {customerName}
+                  </p>
+
+                  <p className="mt-1 truncate text-sm text-gray-500">
+                    {serviceName}
+                  </p>
+                </div>
+
+                <span
+                  className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                    appointment.status === AppointmentStatus.Pending
+                      ? "border-amber-200 bg-amber-100 text-amber-800"
+                      : appointment.status === AppointmentStatus.Confirmed
+                        ? "border-blue-200 bg-blue-100 text-blue-800"
+                        : appointment.status === AppointmentStatus.Completed
+                          ? "border-emerald-200 bg-emerald-100 text-emerald-800"
+                          : appointment.status === AppointmentStatus.Cancelled
+                            ? "border-rose-200 bg-rose-100 text-rose-800"
+                            : "border-gray-200 bg-gray-100 text-gray-700"
+                  }`}
+                >
+                  {appointment.status}
+                </span>
+              </div>
+
+              {/* Datum en tijd */}
+              <div className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-gray-50 p-3">
+                <div>
+                  <p className="text-xs text-gray-500">Datum</p>
+                  <p className="mt-1 text-sm font-medium text-gray-900">
+                    {appointment.date}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-xs text-gray-500">Tijd</p>
+                  <p className="mt-1 text-sm font-medium text-gray-900">
+                    {appointment.time}
+                  </p>
+                </div>
+              </div>
+
+              {/* Acties */}
+              <div className="mt-4 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAppointmentToEdit(appointment)}
+                  className="flex-1 rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"
+                >
+                  Bewerken
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setAppointmentToDelete(appointment)}
+                  className="flex-1 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-100"
+                >
+                  Verwijderen
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+      <div className="hidden overflow-x-auto rounded-xl border border-gray-200 bg-white xl:block">
+        <table className="w-full min-w-[850px] text-left text-sm">
           <thead className="border-b border-gray-200 bg-gray-50 text-gray-600">
             <tr>
               <SortHeader
